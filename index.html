@@ -79,39 +79,39 @@ const PESAN = [
   "I love you, mbub. 🤍"
 ];
 // ====== GALERI DI AWAN (maks 28 foto/video, 2 tingkat kiri-kanan) ======
-// Taruh file di folder "media" di samping index.html.
+// File foto/video/musik ditaruh langsung di samping index.html (tanpa folder).
 // Foto: .jpg .jpeg .png .webp | Video: .mp4 .webm (diputar tanpa suara)
 // Urutan per baris: kiri-bawah, kanan-bawah, kiri-atas, kanan-atas, lalu baris berikutnya.
 // "teks" hanya tampil di bingkai tingkat BAWAH (item ke 1,2,5,6,9,10,13,14,17,18,21,22,25,26).
 const GALERI=[
- {src:"media/foto1.jpeg", teks:""},
- {src:"media/foto2.jpeg", teks:""},
- {src:"media/foto3.jpeg", teks:""},
- {src:"media/foto4.jpeg", teks:""},
- {src:"media/foto5.jpeg", teks:""},
- {src:"media/foto6.jpeg", teks:""},
- {src:"media/foto7.jpeg", teks:""},
- {src:"media/foto8.jpeg", teks:""},
- {src:"media/foto9.jpeg", teks:""},
- {src:"media/foto10.jpeg", teks:""},
- {src:"media/foto11.jpeg", teks:""},
- {src:"media/video1.mp4", teks:""},
- {src:"media/video2.mp4", teks:""},
- {src:"media/video3.mp4", teks:""},
- {src:"media/video4.mp4", teks:""},
- {src:"media/video5.mp4", teks:""},
- {src:"media/foto12.jpeg", teks:""},
- {src:"media/foto13.jpeg", teks:""},
- {src:"media/foto14.jpeg", teks:""},
- {src:"media/foto15.jpeg", teks:""},
- {src:"media/foto16.jpeg", teks:""},
- {src:"media/foto17.jpeg", teks:""},
- {src:"media/foto18.jpeg", teks:""},
- {src:"media/foto19.jpeg", teks:""},
- {src:"media/foto20.jpeg", teks:""},
- {src:"media/foto21.jpeg", teks:""},
- {src:"media/foto22.jpeg", teks:""},
-  {src:"media/video6.mp4", teks:""}
+ {src:"foto1.jpeg", teks:""},
+ {src:"foto2.jpeg", teks:""},
+ {src:"foto3.jpeg", teks:""},
+ {src:"foto4.jpeg", teks:""},
+ {src:"foto5.jpeg", teks:""},
+ {src:"foto6.jpeg", teks:""},
+ {src:"foto7.jpeg", teks:""},
+ {src:"foto8.jpeg", teks:""},
+ {src:"foto9.jpeg", teks:""},
+ {src:"foto10.jpeg", teks:""},
+ {src:"foto11.jpeg", teks:""},
+ {src:"video1.mp4", teks:""},
+ {src:"video2.mp4", teks:""},
+ {src:"video3.mp4", teks:""},
+ {src:"video4.mp4", teks:""},
+ {src:"video5.mp4", teks:""},
+ {src:"foto12.jpeg", teks:""},
+ {src:"foto13.jpeg", teks:""},
+ {src:"foto14.jpeg", teks:""},
+ {src:"foto15.jpeg", teks:""},
+ {src:"foto16.jpeg", teks:""},
+ {src:"foto17.jpeg", teks:""},
+ {src:"foto18.jpeg", teks:""},
+ {src:"foto19.jpeg", teks:""},
+ {src:"foto20.jpeg", teks:""},
+ {src:"foto21.jpeg", teks:""},
+ {src:"foto22.jpeg", teks:""},
+  {src:"video6.mp4", teks:""}
 
 ];
 // Kecepatan kamera di galeri awan (makin kecil = makin pelan, foto lebih lama terlihat)
@@ -394,7 +394,7 @@ const CAPS=["Gelap sekali… tetap di kereta ya…","Naik, naik, naik…","Punca
 
 // ---- Musik (mulai saat masuk galeri awan) ----
 const MUSIK_VOL=0.8; // 0 sampai 1
-const musik=new Audio("media/musik.mp3");
+const musik=new Audio("musik.mp3");
 musik.loop=true;musik.preload="auto";musik.volume=0;
 let musikOn=false;
 // dipanggil saat klik "Mulai" supaya browser (terutama iPhone) mengizinkan suara nanti
