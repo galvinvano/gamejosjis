@@ -33,10 +33,9 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #fade.on{opacity:1}
 #board{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:none}
 #board.on{display:block}
-.pad{position:fixed;left:14px;bottom:calc(18px + env(safe-area-inset-bottom,0px));display:none;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(2,56px);gap:6px;touch-action:none;user-select:none}
-.pad button{font-size:22px;background:var(--panel);color:var(--ink);border:3px solid var(--torch);touch-action:none}
-.pad .u{grid-column:2}
-@media (pointer:coarse){.pad.on{display:grid}#board{left:auto;right:14px;transform:none}}
+.pad{position:fixed;left:22px;bottom:calc(26px + env(safe-area-inset-bottom,0px));width:132px;height:132px;display:none;border-radius:50%;background:var(--panel);border:3px solid var(--torch);box-shadow:4px 4px 0 #000;touch-action:none;user-select:none;-webkit-user-select:none}
+.pad .knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:var(--torch);border:3px solid #1a1206;box-shadow:2px 2px 0 #000;pointer-events:none}
+@media (pointer:coarse){.pad.on{display:block}#board{left:auto;right:14px;transform:none}}
 #msg{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);width:min(640px,92vw);max-height:46vh;overflow:auto;opacity:0;pointer-events:none;transition:opacity 1s,transform 1s;box-sizing:border-box}
 #msg.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 #msg h2{margin:0 0 10px;font-size:clamp(22px,4.5vw,30px);color:var(--heart)}
@@ -57,7 +56,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 <div id="cap"></div>
 <div id="fade"></div>
 <button class="btn" id="board">Naik kereta tambang (E)</button>
-<div class="pad" id="pad"><button class="u" data-k="ArrowUp" aria-label="Maju">▲</button><span></span><span></span><button data-k="ArrowLeft" aria-label="Kiri">◀</button><button data-k="ArrowDown" aria-label="Mundur">▼</button><button data-k="ArrowRight" aria-label="Kanan">▶</button></div>
+<div class="pad" id="pad"><div class="knob" id="knob"></div></div>
 <div id="msg" class="panel"><h2 id="mh"></h2><div id="mb"></div><p class="sig" id="ms"></p><button class="btn" id="again">Ulangi perjalanan</button></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -70,14 +69,17 @@ const NAMA_KAMU = "ndut";
 // Terowongan yang BENAR: 0 = kiri, 1 = tengah, 2 = kanan
 const JALUR_BENAR = 1;
 
+
 const PESAN = [
   "Happy anniversary, mbub! 🤍",
   "Thankyou yah mbub, dah mau sama aku. Maaci juga dah mau keluar sama aku, walaupun kamu pasti mager males aowkwkwkwk.",
-  "Thankyou dah mau nemenin aku kemana-mana. Maaf yah mbub, agak kureng bikinnya pagi ini hehehehe.",
+  "Thankyou dah mau libatin aku soal anything,cause i love that hihi. Thankyou dah nemenin aku kemana-mana. Maaf yah mbub, agak kureng soalnya bikinnya pagi ini hehehehe.",
   "Hopefully kedepannya, mau seneng mau susah, moga bisa bareng terus yahh.",
+  "Even if someday kita bakal LDR ato gimana, I hope kita bisa lewatin bareng2. Tetep cerita how was your day, kaya gimana yah. 😊",
   "Hope it's not just 1 or 2 years, but forever with you. ❤️",
   "I love you, mbub. 🤍"
 ];
+
 // ====== GALERI DI AWAN (maks 28 foto/video, 2 tingkat kiri-kanan) ======
 // File foto/video/musik ditaruh langsung di samping index.html (tanpa folder).
 // Foto: .jpg .jpeg .png .webp | Video: .mp4 .webm (diputar tanpa suara)
@@ -359,7 +361,20 @@ for(let i=0;i<10;i++){const g=new T.Group();H.forEach((r,ry)=>[...r].forEach((q,
 // ---- Input ----
 const K={};addEventListener("keydown",e=>{K[e.code]=true;if((e.code==="KeyE"||e.code==="Enter"||e.code==="Space")&&$("board").classList.contains("on"))boardNow()});
 addEventListener("keyup",e=>K[e.code]=false);addEventListener("blur",()=>{for(const k in K)K[k]=false});
-document.querySelectorAll(".pad [data-k]").forEach(b=>{const k=b.dataset.k;b.addEventListener("pointerdown",e=>{e.preventDefault();K[k]=true});["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,()=>K[k]=false))});
+
+// ---- Joystick analog ----
+const JOY={x:0,y:0},padEl=$("pad"),knob=$("knob");let joyId=null;
+function joyMove(e){
+ const r=padEl.getBoundingClientRect(),R=r.width/2,mx=R-28;
+ let dx=e.clientX-(r.left+R),dy=e.clientY-(r.top+R);const l=Math.hypot(dx,dy);
+ if(l>mx){dx*=mx/l;dy*=mx/l}
+ knob.style.transform="translate("+dx+"px,"+dy+"px)";
+ const nx=dx/mx,ny=dy/mx;
+ if(Math.hypot(nx,ny)<.12){JOY.x=0;JOY.y=0}else{JOY.x=nx;JOY.y=ny}}
+function joyEnd(){joyId=null;JOY.x=0;JOY.y=0;knob.style.transform=""}
+padEl.addEventListener("pointerdown",e=>{e.preventDefault();joyId=e.pointerId;padEl.setPointerCapture(e.pointerId);joyMove(e)});
+padEl.addEventListener("pointermove",e=>{if(e.pointerId===joyId)joyMove(e)});
+["pointerup","pointercancel","lostpointercapture"].forEach(ev=>padEl.addEventListener(ev,joyEnd));
 
 // ---- Alur ----
 let phase="intro",tb=0,tr=0,tf=0,tfl=0,galT=0,galCap=false,vs=6,from=new T.Vector3(),fvel=new T.Vector3(),capI=-1,msgDone=false;
@@ -368,7 +383,7 @@ function follow(p,l,k){camPos.lerp(p,k);camLook.lerp(l,k);cam.position.copy(camP
 function cap(t){const c=$("cap");c.textContent=t;c.classList.add("on");clearTimeout(cap.t);cap.t=setTimeout(()=>c.classList.remove("on"),3200)}
 $("go").onclick=()=>{unlockMusik();$("intro").style.display="none";$("hint").style.display="block";$("pad").classList.add("on");phase="walk";ch.rotation.y=Math.PI;camPos.copy(cam.position);camLook.set(5,1.2,9);playVids()};
 $("board").onclick=boardNow;
-function boardNow(){if(phase!=="walk"||rid<0)return;phase="board";tb=0;vs=6;capI=-1;cart=carts[rid];S=RT[rid];s=S0s[rid];cart.attach(ch);from.copy(ch.position);$("board").classList.remove("on");$("hint").style.display="none";$("pad").classList.remove("on");playVids()}
+function boardNow(){joyEnd();if(phase!=="walk"||rid<0)return;phase="board";tb=0;vs=6;capI=-1;cart=carts[rid];S=RT[rid];s=S0s[rid];cart.attach(ch);from.copy(ch.position);$("board").classList.remove("on");$("hint").style.display="none";$("pad").classList.remove("on");playVids()}
 // kembali ke stasiun setelah jatuh ke jurang (tanpa kustomisasi lagi)
 function resetGame(){
  scene.add(ch);ch.position.set(5,0,9);ch.scale.setScalar(1);ch.rotation.set(0,Math.PI,0);
@@ -417,8 +432,10 @@ function loop(){requestAnimationFrame(loop);
  if(phase!=="intro"&&(Math.floor(t*2)%2===0))playVids();
  if(phase==="intro"){ch.rotation.y=t*.9;const m=cam.aspect<1;cam.position.set(5,m?3.2:2.8,13.4);cam.lookAt(5,m?-.2:1.5,9)}
  else if(phase==="walk"){
-  const ix=(K.ArrowRight||K.KeyD?1:0)-(K.ArrowLeft||K.KeyA?1:0),iz=(K.ArrowDown||K.KeyS?1:0)-(K.ArrowUp||K.KeyW?1:0),len=Math.hypot(ix,iz);
-  if(len){ch.position.x+=ix/len*6.5*dt;ch.position.z+=iz/len*6.5*dt;
+  let ix=(K.ArrowRight||K.KeyD?1:0)-(K.ArrowLeft||K.KeyA?1:0),iz=(K.ArrowDown||K.KeyS?1:0)-(K.ArrowUp||K.KeyW?1:0);
+  if(JOY.x||JOY.y){ix=JOY.x;iz=JOY.y}
+  const len=Math.hypot(ix,iz),spd=Math.min(1,len);
+  if(len){ch.position.x+=ix/len*6.5*spd*dt;ch.position.z+=iz/len*6.5*spd*dt;
    const da=((Math.atan2(ix,iz)-ch.rotation.y+Math.PI*3)%(Math.PI*2))-Math.PI;ch.rotation.y+=da*Math.min(1,dt*12)}
   ch.position.x=clamp(ch.position.x,-12,12);ch.position.z=clamp(ch.position.z,-8,17);
   carts.forEach(c=>{const dx=ch.position.x-c.position.x;if(Math.abs(dx)<1.5&&Math.abs(ch.position.z-c.position.z)<2.1)ch.position.x=c.position.x+(dx<0?-1.5:1.5)});
