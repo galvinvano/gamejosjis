@@ -122,7 +122,7 @@ const GAL_SPD=1.6;
 const T=THREE,$=id=>document.getElementById(id);
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),sm=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
 const TX=[-9,0,9],JB=clamp(JALUR_BENAR|0,0,2),NM=["KIRI","TENGAH","KANAN"];
-$("sub").textContent="Sebuah perjalanan kecil untukmu, "+NAMA_PACAR+". Atur dulu penampilan karakternya, lalu pilih satu dari tiga terowongan gelap. Hanya satu yang membawamu ke tujuan. Kalau salah, kamu akan jatuh dan mengulang dari stasiun.";
+$("sub").textContent="Atur dulu penampilan karakternya, lalu pilih satu dari tiga terowongan gelap. Hanya satu yang membawamu ke tujuan. Kalau salah, kamu akan jatuh dan mengulang dari stasiun.";
 
 const renderer=new T.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
